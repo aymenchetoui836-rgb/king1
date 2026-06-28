@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>devlearn — Apprendre HTML, CSS & JS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --bg:#0a0a0f;--surface:#12121a;--surface2:#1a1a26;--surface3:#22223a;
+    --html:#e44d26;--css:#264de4;--js:#f7df1e;--js-dark:#1a1700;
+    --text:#f0eff8;--muted:#8884a8;--border:#2d2d4a;
+    --accent:#7c6cfc;--accent2:#fc6c8a;
+    --radius:12px;--code-bg:#0e0e16;
+  }
+  body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden;}
+
+  #app{display:grid;grid-template-columns:260px 1fr;grid-template-rows:60px 1fr;height:100vh;}
+
+  header{grid-column:1/-1;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:10;}
+  .logo{font-size:20px;font-weight:800;letter-spacing:-0.5px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .tagline{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;}
+  .progress-bar{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted);}
+  .prog-track{width:120px;height:4px;background:var(--border);border-radius:99px;overflow:hidden;}
+  .prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+  aside{background:var(--surface);border-right:1px solid var(--border);overflow-y:auto;padding:12px 0;}
+  .module-group{margin-bottom:4px;}
+  .module-label{font-size:11px;font-weight:600;letter-spacing:1.5px;color:var(--muted);padding:12px 20px 6px;text-transform:uppercase;}
+  .lesson-item{display:flex;align-items:center;gap:10px;padding:10px 20px;cursor:pointer;border-radius:var(--radius);margin:2px 8px;transition:all .2s;font-size:14px;font-weight:500;position:relative;}
+  .lesson-item:hover{background:var(--surface2);}
+  .lesson-item.active{background:var(--surface3);}
+  .lesson-item.done{color:var(--muted);}
+  .lesson-item.done::after{content:'✓';position:absolute;right:16px;font-size:12px;color:#4ade80;}
+  .badge{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:'Space Mono',monospace;flex-shrink:0;}
+  .badge.html{background:rgba(228,77,38,.2);color:var(--html);}
+  .badge.css{background:rgba(38,77,228,.2);color:#6c8dfa;}
+  .badge.js{background:rgba(247,223,30,.15);color:#d4b700;}
+
+  main{overflow:hidden;display:flex;flex-direction:column;}
+  .content-area{flex:1;overflow-y:auto;padding:32px 40px;display:flex;flex-direction:column;gap:24px;}
+
+  .lesson-header{display:flex;align-items:flex-start;gap:16px;}
+  .lesson-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-family:'Space Mono',monospace;flex-shrink:0;}
+  .lesson-icon.html{background:rgba(228,77,38,.15);color:var(--html);border:1px solid rgba(228,77,38,.3);}
+  .lesson-icon.css{background:rgba(38,77,228,.15);color:#6c8dfa;border:1px solid rgba(38,77,228,.3);}
+  .lesson-icon.js{background:rgba(247,223,30,.1);color:#d4b700;border:1px solid rgba(247,223,30,.25);}
+  .lesson-title{font-size:26px;font-weight:800;letter-spacing:-0.5px;line-height:1.2;}
+  .lesson-desc{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.6;}
+
+  .theory-block{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;font-size:14px;line-height:1.8;color:#c8c6e8;}
+  .theory-block h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .theory-block p{margin-bottom:10px;}
+  .theory-block strong{color:var(--text);font-weight:600;}
+  .highlight{background:rgba(124,108,252,.15);color:#b8acff;padding:2px 7px;border-radius:5px;font-family:'Space Mono',monospace;font-size:13px;}
+
+  .editor-section{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:280px;}
+  .editor-pane{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .pane-header{background:var(--surface2);padding:10px 16px;font-size:12px;font-family:'Space Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);}
+  .pane-header span{flex:1;font-weight:600;}
+  .pane-dot{width:8px;height:8px;border-radius:50%;}
+  textarea.code-input{flex:1;background:var(--code-bg);color:#e2e0ff;font-family:'Space Mono',monospace;font-size:13px;line-height:1.7;padding:16px;border:none;outline:none;resize:none;tab-size:2;}
+  .preview-pane{background:white;flex:1;overflow:auto;}
+  iframe.preview{width:100%;height:100%;border:none;display:block;}
+
+  .action-row{display:flex;gap:12px;align-items:center;}
+  .btn{padding:10px 22px;border-radius:10px;font-family:'Syne',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;display:flex;align-items:center;gap:8px;}
+  .btn-run{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;}
+  .btn-run:hover{opacity:.85;transform:translateY(-1px);}
+  .btn-hint{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+  .btn-hint:hover{background:var(--surface3);}
+  .btn-next{background:var(--surface2);color:var(--accent);border:1px solid rgba(124,108,252,.4);}
+  .btn-next:hover{background:rgba(124,108,252,.15);}
+  .btn-reset{background:transparent;color:var(--muted);border:1px solid var(--border);font-size:13px;padding:8px 16px;}
+  .btn-reset:hover{color:var(--text);}
+
+  .hint-box{background:rgba(124,108,252,.08);border:1px solid rgba(124,108,252,.25);border-radius:var(--radius);padding:14px 18px;font-size:13px;color:#c0b8ff;display:none;line-height:1.7;}
+  .hint-box.visible{display:block;animation:fadeIn .3s ease;}
+
+  .feedback{padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;display:none;}
+  .feedback.success{background:rgba(74,222,128,.1);color:#4ade80;border:1px solid rgba(74,222,128,.25);display:block;}
+  .feedback.error{background:rgba(248,113,113,.1);color:#f87171;border:1px solid rgba(248,113,113,.25);display:block;}
+
+  .quiz-section{display:none;flex-direction:column;gap:12px;}
+  .quiz-section.visible{display:flex;}
+  .quiz-q{font-size:15px;font-weight:600;margin-bottom:6px;}
+  .quiz-option{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;cursor:pointer;font-size:14px;transition:all .2s;}
+  .quiz-option:hover{border-color:var(--accent);background:rgba(124,108,252,.1);}
+  .quiz-option.correct{border-color:#4ade80;background:rgba(74,222,128,.1);color:#4ade80;}
+  .quiz-option.wrong{border-color:#f87171;background:rgba(248,113,113,.1);color:#f87171;}
+
+  .bottom-nav{background:var(--surface);border-top:1px solid var(--border);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;}
+
+  @keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  .content-area{animation:slideIn .35s cubic-bezier(.4,0,.2,1);}
+
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">&lt;devlearn/&gt;</div>
+  <div class="tagline">// HTML · CSS · JavaScript</div>
+  <div class="progress-bar">
+    <span id="prog-label">0%</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<aside id="sidebar"></aside>
+
+<main>
+  <div class="content-area" id="content"></div>
+  <div class="bottom-nav">
+    <button class="btn btn-reset" onclick="resetLesson()">↺ Réinitialiser</button>
+    <div class="action-row">
+      <button class="btn btn-hint" onclick="toggleHint()">💡 Indice</button>
+      <button class="btn btn-run" onclick="runCode()">▶ Exécuter</button>
+      <button class="btn btn-next" onclick="nextLesson()">Suivant →</button>
+    </div>
+  </div>
+</main>
+
+</div>
+
+<script>
+const lessons = [
+  {
+    id:0, tech:'html', title:'Structure HTML de base',
+    desc:'Découvrez la structure fondamentale d\'une page HTML.',
+    theory:`<h3>📄 Qu'est-ce que le HTML ?</h3>
+<p>Le <strong>HTML</strong> (HyperText Markup Language) est le langage de base du web. Il définit la <strong>structure</strong> et le contenu d'une page.</p>
+<p>Chaque élément HTML est entouré de <span class="highlight">&lt;balises&gt;</span>. Une balise ouvrante <span class="highlight">&lt;p&gt;</span> et une balise fermante <span class="highlight">&lt;/p&gt;</span> forment un élément.</p>`,
+    starter:`<!DOCTYPE html>\n<html>\n  <head>\n    <title>Ma page</title>\n  </head>\n  <body>\n    <h1>Bonjour le monde !</h1>\n    <p>Mon premier paragraphe.</p>\n  </body>\n</html>`,
+    hint:'Essayez d\'ajouter un autre paragraphe avec <p>Mon texte ici</p> dans le body.',
+    quiz:{q:'Quelle balise est utilisée pour un titre principal ?',opts:['<title>','<h1>','<header>','<p>'],ans:1},
+  },
+  {
+    id:1, tech:'html', title:'Liens & Images',
+    desc:'Ajoutez des liens hypertexte et des images à votre page.',
+    theory:`<h3>🔗 Liens et Images</h3>
+<p>La balise <span class="highlight">&lt;a href="url"&gt;</span> crée un lien cliquable. L'attribut <span class="highlight">href</span> définit la destination.</p>
+<p>La balise <span class="highlight">&lt;img src="url" alt="description"&gt;</span> insère une image. L'attribut <span class="highlight">alt</span> est important pour l'accessibilité.</p>`,
+    starter:`<a href="https://example.com">Cliquez ici</a>\n\n<img src="https://picsum.photos/200/100" alt="Image aléatoire">`,
+    hint:'Ajoutez un attribut target="_blank" au lien pour l\'ouvrir dans un nouvel onglet.',
+    quiz:{q:'Quel attribut définit la destination d\'un lien ?',opts:['src','link','href','url'],ans:2},
+  },
+  {
+    id:2, tech:'html', title:'Listes & Tableaux',
+    desc:'Structurez vos données avec des listes et des tableaux.',
+    theory:`<h3>📋 Listes</h3>
+<p><span class="highlight">&lt;ul&gt;</span> crée une liste non ordonnée (à puces), <span class="highlight">&lt;ol&gt;</span> une liste ordonnée (numérotée). Chaque élément est un <span class="highlight">&lt;li&gt;</span>.</p>
+<p>Les tableaux utilisent <span class="highlight">&lt;table&gt;</span>, <span class="highlight">&lt;tr&gt;</span> (ligne), <span class="highlight">&lt;th&gt;</span> (en-tête) et <span class="highlight">&lt;td&gt;</span> (cellule).</p>`,
+    starter:`<h2>Mes langages préférés</h2>\n<ul>\n  <li>HTML</li>\n  <li>CSS</li>\n  <li>JavaScript</li>\n</ul>\n\n<table border="1">\n  <tr><th>Langage</th><th>Rôle</th></tr>\n  <tr><td>HTML</td><td>Structure</td></tr>\n  <tr><td>CSS</td><td>Style</td></tr>\n</table>`,
+    hint:'Essayez de changer <ul> en <ol> pour obtenir une liste numérotée.',
+    quiz:{q:'Quelle balise représente un élément de liste ?',opts:['<list>','<item>','<li>','<ul>'],ans:2},
+  },
+  {
+    id:3, tech:'css', title:'Sélecteurs & Couleurs',
+    desc:'Appliquez des styles CSS pour transformer l\'apparence de vos pages.',
+    theory:`<h3>🎨 Les Sélecteurs CSS</h3>
+<p>Le CSS sélectionne des éléments HTML et leur applique des styles. Les sélecteurs de base sont : <span class="highlight">élément</span>, <span class="highlight">.classe</span> et <span class="highlight">#id</span>.</p>
+<p>La syntaxe est : <span class="highlight">sélecteur { propriété: valeur; }</span>. Les couleurs s'expriment en nom, hex <span class="highlight">#ff0000</span> ou <span class="highlight">rgb(255,0,0)</span>.</p>`,
+    starter:`<style>\n  h1 {\n    color: #e44d26;\n    font-family: Arial, sans-serif;\n  }\n  .boite {\n    background-color: #1a1a2e;\n    color: white;\n    padding: 20px;\n  }\n</style>\n\n<h1>Titre en couleur</h1>\n<div class="boite">Une boîte stylisée</div>`,
+    hint:'Essayez d\'ajouter border-radius: 10px; dans .boite pour arrondir les coins.',
+    quiz:{q:'Comment sélectionne-t-on un élément par sa classe ?',opts:['#maClasse','.maClasse','maClasse','*maClasse'],ans:1},
+  },
+  {
+    id:4, tech:'css', title:'Box Model & Flexbox',
+    desc:'Maîtrisez la mise en page avec le modèle de boîte et Flexbox.',
+    theory:`<h3>📦 Le Box Model</h3>
+<p>Chaque élément HTML est une boîte avec : <strong>content</strong> (contenu), <span class="highlight">padding</span> (espace intérieur), <span class="highlight">border</span> (bordure) et <span class="highlight">margin</span> (espace extérieur).</p>
+<p><strong>Flexbox</strong> : appliquez <span class="highlight">display: flex</span> à un conteneur pour aligner ses enfants facilement avec <span class="highlight">justify-content</span> et <span class="highlight">align-items</span>.</p>`,
+    starter:`<style>\n  .container {\n    display: flex;\n    justify-content: center;\n    gap: 16px;\n    padding: 20px;\n    background: #f0f0f0;\n  }\n  .card {\n    background: white;\n    padding: 20px;\n    border-radius: 8px;\n    border: 2px solid #264de4;\n    width: 120px;\n    text-align: center;\n  }\n</style>\n\n<div class="container">\n  <div class="card">HTML</div>\n  <div class="card">CSS</div>\n  <div class="card">JS</div>\n</div>`,
+    hint:'Ajoutez flex-direction: column; au container pour empiler les cartes verticalement.',
+    quiz:{q:'Quelle propriété CSS active Flexbox ?',opts:['layout: flex','flex: on','display: flex','position: flex'],ans:2},
+  },
+  {
+    id:5, tech:'css', title:'Animations CSS',
+    desc:'Donnez vie à vos éléments avec les transitions et animations.',
+    theory:`<h3>✨ Animations CSS</h3>
+<p>Les <strong>transitions</strong> créent un changement fluide entre deux états : <span class="highlight">transition: propriété durée;</span></p>
+<p>Les <strong>animations</strong> utilisent <span class="highlight">@keyframes</span> pour définir des étapes et <span class="highlight">animation:</span> pour les appliquer. Elles permettent des effets complexes en boucle.</p>`,
+    starter:`<style>\n  .btn {\n    background: #264de4;\n    color: white;\n    padding: 12px 24px;\n    border: none;\n    border-radius: 8px;\n    cursor: pointer;\n    transition: transform 0.2s, background 0.2s;\n  }\n  .btn:hover {\n    transform: scale(1.1);\n    background: #1a34b8;\n  }\n  .pulse {\n    width: 50px; height: 50px;\n    background: #e44d26;\n    border-radius: 50%;\n    animation: pulse 1s infinite;\n  }\n  @keyframes pulse {\n    0%, 100% { transform: scale(1); opacity: 1; }\n    50% { transform: scale(1.3); opacity: 0.7; }\n  }\n</style>\n\n<button class="btn">Survolez-moi !</button>\n<br><br>\n<div class="pulse"></div>`,
+    hint:'Ajoutez animation-timing-function: ease-in-out; dans la règle .pulse.',
+    quiz:{q:'Quel mot-clé définit les étapes d\'une animation CSS ?',opts:['@animation','@steps','@keyframes','@frames'],ans:2},
+  },
+  {
+    id:6, tech:'js', title:'Variables & Types',
+    desc:'Découvrez les bases de JavaScript : variables et types de données.',
+    theory:`<h3>⚡ JavaScript - Variables</h3>
+<p>JavaScript utilise <span class="highlight">let</span> pour les variables modifiables et <span class="highlight">const</span> pour les constantes. <span class="highlight">var</span> est l'ancienne façon (évitez-la).</p>
+<p>Les types principaux : <strong>string</strong> (texte), <strong>number</strong> (nombre), <strong>boolean</strong> (vrai/faux), <strong>array</strong> (tableau), <strong>object</strong> (objet).</p>`,
+    starter:`<script>\n  let prenom = "Alice";\n  const age = 25;\n  let estDeveloppeur = true;\n\n  let fruits = ["pomme", "banane", "cerise"];\n\n  console.log("Nom:", prenom);\n  console.log("Age:", age);\n  console.log("Fruits:", fruits);\n  console.log("Premier fruit:", fruits[0]);\n<\/script>\n\n<p id="sortie">Ouvrez la console (F12) pour voir le résultat !</p>`,
+    hint:'Essayez d\'accéder à fruits[1] pour obtenir "banane".',
+    quiz:{q:'Quel mot-clé déclare une constante en JavaScript ?',opts:['var','let','constant','const'],ans:3},
+  },
+  {
+    id:7, tech:'js', title:'Fonctions & Événements',
+    desc:'Créez des fonctions et réagissez aux actions de l\'utilisateur.',
+    theory:`<h3>🔧 Fonctions</h3>
+<p>Une fonction est un bloc de code réutilisable. On la déclare avec <span class="highlight">function nom() {}</span> ou en version fléchée <span class="highlight">const nom = () => {}</span>.</p>
+<p>Les <strong>événements</strong> permettent de réagir aux actions : <span class="highlight">addEventListener('click', fonction)</span> écoute les clics sur un élément.</p>`,
+    starter:`<button id="monBtn" style="padding:12px 24px;font-size:16px;cursor:pointer;border-radius:8px;border:none;background:#f7df1e;">Cliquez-moi !</button>\n<p id="compteur" style="font-size:24px;margin-top:16px;">Clics : 0</p>\n\n<script>\n  let clics = 0;\n\n  function incrementer() {\n    clics++;\n    document.getElementById('compteur').textContent = 'Clics : ' + clics;\n  }\n\n  document.getElementById('monBtn').addEventListener('click', incrementer);\n<\/script>`,
+    hint:'Essayez d\'afficher un message différent selon si clics est pair ou impair avec if/else.',
+    quiz:{q:'Quel événement se déclenche lors d\'un clic ?',opts:['press','click','tap','touch'],ans:1},
+  },
+  {
+    id:8, tech:'js', title:'DOM - Manipulation',
+    desc:'Modifiez dynamiquement le contenu de votre page avec le DOM.',
+    theory:`<h3>🌳 Le DOM</h3>
+<p>Le <strong>DOM</strong> (Document Object Model) est la représentation de votre page HTML en objet JavaScript. Vous pouvez le manipuler avec <span class="highlight">document.getElementById()</span>, <span class="highlight">querySelector()</span>, etc.</p>
+<p>Modifiez le contenu avec <span class="highlight">.textContent</span>, le style avec <span class="highlight">.style.propriété</span>, et créez des éléments avec <span class="highlight">document.createElement()</span>.</p>`,
+    starter:`<div id="liste" style="display:flex;flex-direction:column;gap:8px;"></div>\n<div style="display:flex;gap:8px;margin-top:12px;">\n  <input id="input" placeholder="Entrez un texte..." style="padding:10px;border-radius:6px;border:1px solid #ccc;flex:1;">\n  <button onclick="ajouter()" style="padding:10px 18px;background:#4ade80;border:none;border-radius:6px;cursor:pointer;font-weight:bold;">Ajouter</button>\n</div>\n\n<script>\n  function ajouter() {\n    let valeur = document.getElementById('input').value;\n    if (!valeur) return;\n\n    let item = document.createElement('div');\n    item.textContent = valeur;\n    item.style.cssText = 'background:#1a1a2e;color:white;padding:10px 16px;border-radius:6px;';\n    document.getElementById('liste').appendChild(item);\n\n    document.getElementById('input').value = '';\n  }\n<\/script>`,
+    hint:'Ajoutez une vérification : si l\'entrée est vide, affichez une alerte avec alert("Champ vide!").',
+    quiz:{q:'Quelle méthode sélectionne un élément par son ID ?',opts:['querySelector','getElementById','findById','getElement'],ans:1},
+  }
+];
+
+let currentLesson = 0;
+let completed = new Set();
+
+function buildSidebar(){
+  const aside = document.getElementById('sidebar');
+  const groups = [{label:'HTML',tech:'html'},{label:'CSS',tech:'css'},{label:'JavaScript',tech:'js'}];
+  let html = '';
+  groups.forEach(g=>{
+    const gl = lessons.filter(l=>l.tech===g.tech);
+    html += `<div class="module-group"><div class="module-label">${g.label}</div>`;
+    gl.forEach(l=>{
+      const done = completed.has(l.id);
+      html += `<div class="lesson-item ${l.id===currentLesson?'active':''} ${done?'done':''}" onclick="gotoLesson(${l.id})" id="li-${l.id}">
+        <div class="badge ${l.tech}">${l.tech.toUpperCase()[0]}${l.id+1}</div>
+        <span>${l.title}</span>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  aside.innerHTML = html;
+}
+
+function gotoLesson(id){
+  currentLesson = id;
+  renderLesson();
+  updateProgress();
+  buildSidebar();
+}
+
+function renderLesson(){
+  const l = lessons[currentLesson];
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="lesson-header">
+      <div class="lesson-icon ${l.tech}">${l.tech.toUpperCase()}</div>
+      <div>
+        <div class="lesson-title">${l.title}</div>
+        <div class="lesson-desc">${l.desc}</div>
+      </div>
+    </div>
+    <div class="theory-block">${l.theory}</div>
+    <div class="editor-section">
+      <div class="editor-pane">
+        <div class="pane-header">
+          <div class="pane-dot" style="background:#ff5f57"></div>
+          <div class="pane-dot" style="background:#febc2e;margin-left:5px"></div>
+          <div class="pane-dot" style="background:#28c840;margin-left:5px"></div>
+          <span style="text-align:center;flex:1">code.${l.tech==='js'?'js':l.tech==='css'?'css':'html'}</span>
+        </div>
+        <textarea class="code-input" id="code-editor" spellcheck="false">${l.starter}</textarea>
+      </div>
+      <div class="editor-pane">
+        <div class="pane-header">
+          <span>Aperçu</span>
+          <span style="color:#4ade80;font-size:11px" id="status-dot">● prêt</span>
+        </div>
+        <iframe class="preview" id="preview"></iframe>
+      </div>
+    </div>
+    <div class="hint-box" id="hint-box">💡 ${l.hint}</div>
+    <div class="feedback" id="feedback"></div>
+    <div class="quiz-section" id="quiz-section">
+      <div class="quiz-q">🧠 ${l.quiz.q}</div>
+      ${l.quiz.opts.map((o,i)=>`<div class="quiz-option" onclick="checkQuiz(${i})">${o}</div>`).join('')}
+    </div>
+  `;
+  runCode();
+}
+
+function runCode(){
+  const code = document.getElementById('code-editor')?.value || '';
+  const iframe = document.getElementById('preview');
+  if(!iframe) return;
+  const l = lessons[currentLesson];
+  let html = code;
+  if(l.tech === 'js'){
+    html = `<body style="font-family:sans-serif;padding:16px;background:#1a1a2e;color:white">${code}</body>`;
+  } else if(l.tech === 'css'){
+    html = `<body style="font-family:sans-serif;padding:16px;">${code}</body>`;
+  }
+  iframe.srcdoc = html;
+  const dot = document.getElementById('status-dot');
+  if(dot){dot.textContent='● exécuté';dot.style.color='#4ade80';}
+  setTimeout(()=>{
+    const quiz = document.getElementById('quiz-section');
+    if(quiz) quiz.classList.add('visible');
+  }, 800);
+}
+
+function toggleHint(){
+  const h = document.getElementById('hint-box');
+  if(h) h.classList.toggle('visible');
+}
+
+function resetLesson(){
+  const l = lessons[currentLesson];
+  const ed = document.getElementById('code-editor');
+  if(ed) ed.value = l.starter;
+  runCode();
+}
+
+function checkQuiz(idx){
+  const l = lessons[currentLesson];
+  const opts = document.querySelectorAll('.quiz-option');
+  opts.forEach((o,i)=>{
+    o.style.pointerEvents='none';
+    if(i===l.quiz.ans) o.classList.add('correct');
+    else if(i===idx) o.classList.add('wrong');
+  });
+  if(idx===l.quiz.ans){
+    completed.add(currentLesson);
+    updateProgress();
+    buildSidebar();
+    const fb = document.getElementById('feedback');
+    if(fb){fb.className='feedback success';fb.textContent='✓ Excellent ! Vous avez maîtrisé cette leçon. Passez à la suivante !';}
+  } else {
+    const fb = document.getElementById('feedback');
+    if(fb){fb.className='feedback error';fb.textContent='✗ Pas tout à fait. Relisez la théorie et réessayez !';}
+  }
+}
+
+function nextLesson(){
+  if(currentLesson < lessons.length-1){
+    gotoLesson(currentLesson+1);
+  }
+}
+
+function updateProgress(){
+  const pct = Math.round((completed.size/lessons.length)*100);
+  document.getElementById('prog-fill').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = pct+'%';
+}
+
+buildSidebar();
+renderLesson();
+</script>
+</body>
+</html>
